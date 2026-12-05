@@ -3,6 +3,5 @@ ADD https://github.com/SaladTechnologies/salad-cloud-job-queue-worker/releases/d
 RUN tar xzf /tmp/worker.tar.gz -C /usr/local/bin \
  && chmod +x /usr/local/bin/salad-http-job-queue-worker \
  && rm /tmp/worker.tar.gz
-COPY manifest.yaml /manifest.yaml
 COPY --chmod=755 run.sh /run.sh
 CMD ["/run.sh"]
