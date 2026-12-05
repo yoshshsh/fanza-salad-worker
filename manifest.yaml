@@ -1,10 +1,4 @@
-# Salad queue worker manifest: forward jobs to local comfyui-api
-name: fanza-gen-worker
-version: "1.0.0"
-# Worker reads SALAD_QUEUE_NAME etc. from Salad-injected env at runtime.
 models:
   before_start:
-    - name: RealVisXL_V5.0_fp16
-      url: https://huggingface.co/SG161222/RealVisXL_V5.0/resolve/main/RealVisXL_V5.0_fp16.safetensors
-      type: checkpoint
-      filename: RealVisXL_V5.0_fp16.safetensors
+    - url: https://huggingface.co/SG161222/RealVisXL_V5.0/resolve/main/RealVisXL_V5.0_fp16.safetensors
+      local_path: /opt/ComfyUI/models/checkpoints/RealVisXL_V5.0_fp16.safetensors
