@@ -13,5 +13,10 @@ RUN mkdir -p /opt/ComfyUI/custom_nodes/ComfyUI_IPAdapter_plus \
 ADD https://huggingface.co/h94/IP-Adapter/resolve/main/sdxl_models/ip-adapter-plus-face_sdxl_vit-h.safetensors /opt/ComfyUI/models/ipadapter/ipadapter-plus-face_sdxl_vit-h.safetensors
 # CLIP Vision ViT-H encoder (h94 image_encoder, renamed to the conventional file name)
 ADD https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors /opt/ComfyUI/models/clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors
+# --- Slider LoRA (baked in) ---
+# Topplok2 "Breast Size Slider - SDXL" v1.0 (Civitai model 481119, LECO concept slider, rank4/alpha1.0/noxattn)
+# HF mirror boopyfloopy/breast-size-xl: breast-slider-xl.safetensors is the same blob as the Civitai file
+# "Breast Slider - SDXL_alpha1.0_rank4_noxattn_last.safetensors" (SHA256 87fa81fad3... verified identical)
+ADD https://huggingface.co/boopyfloopy/breast-size-xl/resolve/main/breast-slider-xl.safetensors /opt/ComfyUI/models/loras/breast-slider-sdxl.safetensors
 COPY --chmod=755 run.sh /run.sh
 CMD ["/run.sh"]
