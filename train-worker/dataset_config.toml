@@ -1,0 +1,30 @@
+# kohya sd-scripts dataset config for the Momo photoreal LoRA (dataset2).
+#
+# Two subsets with different repeats, per training-plan.md s.9:
+# the generated images still diverge somewhat from the canonical official
+# image (face and bust), so the canonical subset is weighted much higher.
+#   canonical : 4 images x repeats 20 = 80 instances/epoch
+#   generated : 14 images x repeats 8 = 112 instances/epoch
+#   total 192 instances/epoch x 10 epochs (batch 1) = ~1,920 steps
+#
+# NOTE: flip_aug stays OFF everywhere. The pink star sits on the LEFT cheek;
+# mirroring would corrupt that identity feature.
+[general]
+shuffle_caption = true
+caption_extension = ".txt"
+keep_tokens = 1
+
+[[datasets]]
+resolution = [1024, 1024]
+enable_bucket = true
+min_bucket_reso = 512
+max_bucket_reso = 1024
+batch_size = 1
+
+  [[datasets.subsets]]
+  image_dir = "/workspace/train/dataset/20_canonical"
+  num_repeats = 20
+
+  [[datasets.subsets]]
+  image_dir = "/workspace/train/dataset/8_generated"
+  num_repeats = 8
