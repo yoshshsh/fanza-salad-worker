@@ -1,11 +1,18 @@
-# kohya sd-scripts dataset config for the Momo photoreal LoRA (dataset2).
+# kohya sd-scripts dataset config for the Momo photoreal LoRA (dataset3).
 #
-# Two subsets with different repeats, per training-plan.md s.9:
-# the generated images still diverge somewhat from the canonical official
-# image (face and bust), so the canonical subset is weighted much higher.
-#   canonical : 4 images x repeats 20 = 80 instances/epoch
-#   generated : 14 images x repeats 8 = 112 instances/epoch
-#   total 192 instances/epoch x 10 epochs (batch 1) = ~1,920 steps
+# Two subsets with different repeats. v1 (dataset2) failed Stage A because
+# the generated "approximate face" images outweighed the canonical ones
+# (80 vs 112). dataset3 uses avatar-side materials-v2 (identity matches the
+# canonical image) and puts the canonical subset in the majority:
+#   canonical : 6 images x repeats 20 = 120 instances/epoch
+#     (official crops n01-n04 + bust-true materials n05 halter / n06 camisole)
+#   generated : 11 images x repeats 5 = 55 instances/epoch
+#   total 175 instances/epoch x 10 epochs (batch 1) = ~1,750 steps
+#   canonical share 68.6%
+#   Bust guard (user instruction 2026-12-15): the strong bust phrase appears
+#   ONLY in captions of bust-visible images, so covered outfits never drag
+#   the learned size down; the two most bust-true materials sit in the
+#   canonical subset at full repeats.
 #
 # NOTE: flip_aug stays OFF everywhere. The pink star sits on the LEFT cheek;
 # mirroring would corrupt that identity feature.
@@ -26,5 +33,5 @@ batch_size = 1
   num_repeats = 20
 
   [[datasets.subsets]]
-  image_dir = "/workspace/train/dataset/8_generated"
-  num_repeats = 8
+  image_dir = "/workspace/train/dataset/5_generated"
+  num_repeats = 5

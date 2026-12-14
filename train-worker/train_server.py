@@ -6,7 +6,7 @@ multiplexes commands via the JSON body's "cmd" field, per training-plan.md s.5:
 
   upload_dataset : receive the dataset zip in base64 chunks, verify sha256,
                    extract, and sort images into kohya subsets
-                   (n* -> 20_canonical, g* -> 8_generated)
+                   (n* -> 20_canonical, g* -> 5_generated)
   start_train    : download the base model if needed, then launch
                    kohya sd-scripts sdxl_train_network.py in the background
   status         : training state, log tail, list of output files
@@ -121,9 +121,9 @@ def cmd_upload_dataset(body):
         return resp
 
     # Extract flat, guarding against path traversal, then sort by prefix:
-    # n* (canonical / official) -> 20_canonical, g* (generated) -> 8_generated
+    # n* (canonical / official) -> 20_canonical, g* (generated) -> 5_generated
     canon = DATASET_DIR / "20_canonical"
-    gen = DATASET_DIR / "8_generated"
+    gen = DATASET_DIR / "5_generated"
     for d in (canon, gen):
         d.mkdir(parents=True, exist_ok=True)
     counts = {"canonical": 0, "generated": 0, "skipped": 0}
@@ -167,7 +167,7 @@ def cmd_start_train(body):
     if state.get("phase") in ("downloading_model", "training"):
         return {"ok": False, "error": f"already {state['phase']}", "state": state}
     n_canon = len(list((DATASET_DIR / "20_canonical").glob("*")))
-    n_gen = len(list((DATASET_DIR / "8_generated").glob("*")))
+    n_gen = len(list((DATASET_DIR / "5_generated").glob("*")))
     if n_canon == 0 or n_gen == 0:
         return {
             "ok": False,
