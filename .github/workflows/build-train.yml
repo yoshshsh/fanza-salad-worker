@@ -1,0 +1,25 @@
+name: build-train-image
+on:
+  push:
+    branches: [main]
+    paths:
+      - "train-worker/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build-train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./train-worker
+          push: true
+          tags: ghcr.io/yoshshsh/fanza-salad-worker:train
