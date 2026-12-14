@@ -201,7 +201,6 @@ def cmd_start_train(body):
                 "--network_dim=32",
                 "--network_alpha=16",
                 "--network_train_unet_only",
-                "--cache_text_encoder_outputs",
                 "--cache_latents",
                 "--cache_latents_to_disk",
                 "--learning_rate=1e-4",
