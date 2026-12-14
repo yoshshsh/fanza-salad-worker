@@ -27,7 +27,17 @@ RUN mkdir -p /opt/sd-scripts \
 WORKDIR /opt/sd-scripts
 # torch is provided by the base image (2.4.1+cu121); requirements.txt also
 # installs the sd-scripts library itself via its trailing "-e ." line.
-RUN pip install --no-cache-dir -r requirements.txt
+#
+# numpy is pinned to 1.26.4 IN THE SAME pip resolution on purpose:
+# opencv-python==4.8.1.78 (pinned by sd-scripts requirements) is compiled
+# against the NumPy 1.x ABI. Nothing in requirements caps numpy from above,
+# so an unpinned install pulls NumPy 2.x, and `import cv2` then dies with
+# "_ARRAY_API not found" / "numpy.core.multiarray failed to import", which
+# kills sdxl_train_network.py at import time. (albumentations is commented
+# out in v0.9.1 requirements, so it is not a factor.) The smoke test below
+# fails the build loudly if this ever regresses.
+RUN pip install --no-cache-dir -r requirements.txt "numpy==1.26.4"
+RUN python -c "import numpy, cv2; assert numpy.__version__ == '1.26.4', numpy.__version__; print('smoke ok: cv2', cv2.__version__, '/ numpy', numpy.__version__)"
 
 # --- training command server (cmd-multiplexed single endpoint) ---
 COPY train_server.py dataset_config.toml /opt/train-server/
