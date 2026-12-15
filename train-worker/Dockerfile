@@ -8,9 +8,9 @@
 # salad/lora/training-plan.md and salad/train-worker/train_server.py.
 FROM pytorch/pytorch:2.4.1-cuda12.1-cudnn9-runtime
 
-# libgl/libglib for opencv (pulled in by sd-scripts requirements)
+# libgl/libglib for opencv (pulled in by sd-scripts requirements); curl for the model bake below
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+ && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 curl \
  && rm -rf /var/lib/apt/lists/*
 
 # --- Salad HTTP job queue worker (same pinned release as the generation image) ---
@@ -38,6 +38,19 @@ WORKDIR /opt/sd-scripts
 # fails the build loudly if this ever regresses.
 RUN pip install --no-cache-dir -r requirements.txt "numpy==1.26.4"
 RUN python -c "import numpy, cv2; assert numpy.__version__ == '1.26.4', numpy.__version__; print('smoke ok: cv2', cv2.__version__, '/ numpy', numpy.__version__)"
+
+# --- base model baked in (2026-12-15) ---
+# Session-time HuggingFace downloads proved unreliable: on 2026-12-15 one
+# Salad node stalled 56 minutes on this 6.9 GB file and the retrain session
+# died before training started. Bake RealVisXL into the image instead;
+# train_server.py skips its download when the file already exists at
+# /workspace/train/models with size >= 6 GB. (The model is a public
+# checkpoint, not user data, so the privacy rule above is unaffected.)
+RUN mkdir -p /workspace/train/models \
+ && curl -fL --retry 3 --retry-delay 5 \
+      -o /workspace/train/models/RealVisXL_V5.0_fp16.safetensors \
+      "https://huggingface.co/SG161222/RealVisXL_V5.0/resolve/main/RealVisXL_V5.0_fp16.safetensors" \
+ && python3 -c "import os; s = os.path.getsize('/workspace/train/models/RealVisXL_V5.0_fp16.safetensors'); assert s > 6_900_000_000, s; print('model baked:', s)"
 
 # --- training command server (cmd-multiplexed single endpoint) ---
 COPY train_server.py dataset_config.toml /opt/train-server/
