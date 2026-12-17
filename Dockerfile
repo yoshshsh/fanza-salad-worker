@@ -18,5 +18,8 @@ ADD https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/mode
 # HF mirror boopyfloopy/breast-size-xl: breast-slider-xl.safetensors is the same blob as the Civitai file
 # "Breast Slider - SDXL_alpha1.0_rank4_noxattn_last.safetensors" (SHA256 87fa81fad3... verified identical)
 ADD https://huggingface.co/boopyfloopy/breast-size-xl/resolve/main/breast-slider-xl.safetensors /opt/ComfyUI/models/loras/breast-slider-sdxl.safetensors
+# --- ControlNet OpenPose SDXL (baked in, 2026-12-16) ---
+# xinsir/controlnet-openpose-sdxl-1.0: diffusion_pytorch_model.safetensors (fp16)
+ADD https://huggingface.co/xinsir/controlnet-openpose-sdxl-1.0/resolve/main/diffusion_pytorch_model.safetensors /opt/ComfyUI/models/controlnet/controlnet-openpose-sdxl.safetensors
 COPY --chmod=755 run.sh /run.sh
 CMD ["/run.sh"]
